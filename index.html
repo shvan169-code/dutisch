@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deutsch Start Pro - Zainab & Lari Murad</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #121212; color: #fff; margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+.header { text-align: center; width: 100%; max-width: 500px; }
+.header h1 { font-size: 1.4rem; margin: 4px 0; color: #ffca28; }
+.student-badge { font-size: 0.85rem; color: #4fc3f7; margin-bottom: 8px; direction: ltr; font-weight: bold; }
+.xp-bar { background: #252525; padding: 6px 16px; border-radius: 20px; font-weight: bold; color: #00e676; display: inline-block; font-size: 0.95rem; border: 1px solid #333; }
+.tabs { display: flex; gap: 6px; width: 100%; max-width: 500px; margin: 12px 0; }
+.tab-btn { flex: 1; padding: 10px 4px; background: #2c2c2c; color: #bbb; border: none; border-radius: 10px; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+.tab-btn.active { background: #ffca28; color: #000; }
+.card { background: #1e1e1e; border-radius: 15px; padding: 18px; width: 100%; max-width: 500px; text-align: center; border: 1px solid #333; }
+.cat-select { width: 100%; padding: 10px; border-radius: 10px; background: #2c2c2c; color: #ffca28; border: 1px solid #444; font-size: 0.95rem; font-weight: bold; margin-bottom: 15px; outline: none; }
+.german-word { font-size: 1.5rem; font-weight: bold; color: #ffca28; margin: 12px 0; direction: ltr; line-height: 1.3; }
+.translations { font-size: 1rem; color: #cfd8dc; margin-bottom: 18px; }
+.en-hint { color: #4fc3f7; font-size: 0.85rem; margin-top: 5px; direction: ltr; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-speak { grid-column: span 2; background: #00e676; color: #000; }
+button { border: none; padding: 12px 8px; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
+.btn-listen { background: #2979ff; color: white; }
+.btn-slow { background: #00b0ff; color: white; }
+.nav-btns { display: flex; gap: 8px; margin-top: 12px; }
+.btn-next { background: #424242; color: white; flex: 1; }
+.feedback { margin-top: 12px; padding: 10px; border-radius: 10px; font-size: 0.85rem; display: none; }
+.success { background: rgba(0, 230, 118, 0.2); color: #00e676; border: 1px solid #00e676; }
+.retry { background: rgba(255, 82, 82, 0.2); color: #ff5252; border: 1px solid #ff5252; }
+.letter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 55vh; overflow-y: auto; padding: 2px; }
+.letter-box { background: #2a2a2a; padding: 10px 5px; border-radius: 10px; cursor: pointer; border: 1px solid #3d3d3d; }
+.letter-big { font-size: 1.4rem; color: #ffca28; font-weight: bold; direction: ltr; }
+.letter-ex { font-size: 0.75rem; color: #ccc; margin-top: 3px; direction: ltr; }
+.letter-ar { font-size: 0.7rem; color: #4fc3f7; }
+.quiz-opt { display: block; width: 100%; background: #2c2c2c; color: white; margin: 8px 0; text-align: center; padding: 12px; }
+.footer { margin-top: auto; padding-top: 20px; padding-bottom: 10px; text-align: center; color: #aaa; font-size: 0.85rem; direction: ltr; line-height: 1.6; }
+.footer span { color: #ffca28; font-weight: bold; }
+.footer .students { color: #00e676; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🇩🇪 Deutsch Start (Level 1)</h1>
+<div class="student-badge">Für: Zainab Murad & Lari Murad</div>
+<div class="xp-bar">النقاط: <span id="xp">0</span> XP ⭐</div>
+</div>
+<div class="tabs">
+<button class="tab-btn active" onclick="switchTab('letters', this)">الحروف (30)</button>
+<button class="tab-btn" onclick="switchTab('phrases', this)">الدروس والجمل</button>
+<button class="tab-btn" onclick="switchTab('quiz', this)">اختبار شامل</button>
+</div>
+
+<div id="section-letters" class="card">
+<p style="color:#aaa; font-size:0.85rem; margin-top:0;">اضغط على أي حرف لسماع نطقه مع المثال:</p>
+<div class="letter-grid" id="letters-container"></div>
+</div>
+
+<div id="section-phrases" class="card" style="display:none;">
+<select class="cat-select" id="category-select" onchange="changeCategory()">
+<option value="0">الوحدة 1: التعارف والتحية</option>
+<option value="1">الوحدة 2: في المدرسة (مهم جداً)</option>
+<option value="2">الوحدة 3: الأرقام والوقت</option>
+<option value="3">الوحدة 4: الحياة اليومية والتسوق</option>
+</select>
+<div style="color: #888; font-size: 0.8rem;">بطاقة <span id="current-num">1</span> من <span id="total-num">8</span></div>
+<div class="german-word" id="de-text"></div>
+<div class="translations">
+<div id="ar-text"></div>
+<div class="en-hint" id="en-text"></div>
+</div>
+<div class="controls">
+<button class="btn-listen" onclick="speakText(1.0)">🔊 استمع</button>
+<button class="btn-slow" onclick="speakText(0.6)">🐢 نطق بطيء</button>
+<button class="btn-speak" onclick="startRecognition()">🎤 اختبر نطقك بالميكروفون</button>
+</div>
+<div id="feedback" class="feedback"></div>
+<div class="nav-btns">
+<button class="btn-next" onclick="prevCard()">➡️ السابق</button>
+<button class="btn-next" onclick="nextCard()">التالي ⬅️</button>
+</div>
+</div>
+
+<div id="section-quiz" class="card" style="display:none;">
+<p style="color:#aaa; font-size:0.85rem;">اختر الترجمة الصحيحة للجملة الألمانية:</p>
+<div class="german-word" id="quiz-q"></div>
+<div id="quiz-options"></div>
+<div id="quiz-fb" class="feedback"></div>
+<button class="btn-next" style="width:100%; margin-top:10px;" onclick="loadQuiz()">سؤال جديد ⬅️</button>
+</div>
+
+<div class="footer">
+Designed by: <span>Shevan Murad</span><br>
+Speziell für: <span class="students">Zainab Murad & Lari Murad</span>
+</div>
+
+<script>
+const alphabet = [
+{ l: "A a", w: "Apfel", ar: "تفاحة" }, { l: "B b", w: "Buch", ar: "كتاب" },
+{ l: "C c", w: "Computer", ar: "حاسوب" }, { l: "D d", w: "Danke", ar: "شكراً" },
+{ l: "E e", w: "Essen", ar: "طعام" }, { l: "F f", w: "Freund", ar: "صديق" },
+{ l: "G g", w: "Gut", ar: "جيد" }, { l: "H h", w: "Haus", ar: "منزل" },
+{ l: "I i", w: "Ich", ar: "أنا" }, { l: "J j", w: "Ja", ar: "نعم" },
+{ l: "K k", w: "Kind", ar: "طفل" }, { l: "L l", w: "Lernen", ar: "يتعلم" },
+{ l: "M m", w: "Mutter", ar: "أم" }, { l: "N n", w: "Name", ar: "اسم" },
+{ l: "O o", w: "Oma", ar: "جدة" }, { l: "P p", w: "Pause", ar: "استراحة" },
+{ l: "Q q", w: "Quelle", ar: "مصدر" }, { l: "R r", w: "Rot", ar: "أحمر" },
+{ l: "S s", w: "Schule", ar: "مدرسة" }, { l: "T t", w: "Tisch", ar: "طاولة" },
+{ l: "U u", w: "Uhr", ar: "ساعة" }, { l: "V v", w: "Vater", ar: "أب" },
+{ l: "W w", w: "Wasser", ar: "ماء" }, { l: "X x", w: "Taxi", ar: "تاكسي" },
+{ l: "Y y", w: "Handy", ar: "هاتف" }, { l: "Z z", w: "Zug", ar: "قطار" },
+{ l: "Ä ä", w: "Äpfel", ar: "تفاح" }, { l: "Ö ö", w: "Öl", ar: "زيت" },
+{ l: "Ü ü", w: "Über", ar: "فوق" }, { l: "ß", w: "Straße", ar: "شارع" }
+];
+
+const units = [
+[
+{ de: "Hallo, wie geht es dir?", ar: "مرحباً، كيف حالك؟", en: "Hello, how are you?" },
+{ de: "Mir geht es gut, danke.", ar: "أنا بخير، شكراً.", en: "I am fine, thank you." },
+{ de: "Wie heißt du?", ar: "ما اسمك؟", en: "What is your name?" },
+{ de: "Ich heiße...", ar: "اسمي...", en: "My name is..." },
+{ de: "Ich bin neu in Deutschland.", ar: "أنا جديد في ألمانيا.", en: "I am new in Germany." },
+{ de: "Woher kommst du?", ar: "من أين أنت؟", en: "Where are you from?" },
+{ de: "Ich spreche ein bisschen Deutsch.", ar: "أتكلم القليل من الألمانية.", en: "I speak a little German." },
+{ de: "Tschüss, bis morgen!", ar: "وداعاً، أراك غداً!", en: "Bye, see you tomorrow!" }
+],
+[
+{ de: "Guten Morgen, Herr Lehrer!", ar: "صباح الخير يا أستاذ!", en: "Good morning, teacher!" },
+{ de: "Entschuldigung, ich verstehe nicht.", ar: "عذراً، أنا لا أفهم.", en: "Excuse me, I don't understand." },
+{ de: "Können Sie das bitte wiederholen?", ar: "هل يمكنك إعادة ذلك من فضلك؟", en: "Can you repeat that please?" },
+{ de: "Wie sagt man das auf Deutsch?", ar: "كيف نقول هذا بالألمانية؟", en: "How do you say that in German?" },
+{ de: "Darf ich auf die Toilette gehen?", ar: "هل يسمح لي بالذهاب للحمام؟", en: "May I go to the toilet?" },
+{ de: "Ich habe eine Frage.", ar: "لدي سؤال.", en: "I have a question." },
+{ de: "Wann haben wir Pause?", ar: "متى لدينا استراحة؟", en: "When do we have a break?" },
+{ de: "Das ist mein Heft und mein Stift.", ar: "هذا دفتري وقلمي.", en: "This is my notebook and pen." }
+],
+[
+{ de: "Eins, zwei, drei, vier, fünf", ar: "واحد، اثنان، ثلاثة، أربعة، خمسة", en: "1, 2, 3, 4, 5" },
+{ de: "Sechs, sieben, acht, neun, zehn", ar: "ستة، سبعة، ثمانية، تسعة، عشرة", en: "6, 7, 8, 9, 10" },
+{ de: "Elf, zwölf, dreizehn, vierzehn, fünfzehn", ar: "أحد عشر إلى خمسة عشر", en: "11, 12, 13, 14, 15" },
+{ de: "Sechzehn, siebzehn, achtzehn, neunzehn, zwanzig", ar: "ستة عشر إلى عشرين", en: "16, 17, 18, 19, 20" },
+{ de: "Wie alt bist du?", ar: "كم عمرك؟", en: "How old are you?" },
+{ de: "Ich bin vierzehn Jahre alt.", ar: "عمري 14 سنة.", en: "I am 14 years old." },
+{ de: "Wie spät ist es?", ar: "كم الساعة الآن؟", en: "What time is it?" },
+{ de: "Es ist acht Uhr.", ar: "الساعة الثامنة.", en: "It is eight o'clock." }
+],
+[
+{ de: "Wo ist die Bushaltestelle?", ar: "أين موقف الباص؟", en: "Where is the bus stop?" },
+{ de: "Ich möchte bitte bezahlen.", ar: "أريد أن أدفع من فضلك.", en: "I would like to pay please." },
+{ de: "Was kostet das?", ar: "كم يكلف هذا؟", en: "How much does this cost?" },
+{ de: "Ich habe Hunger und Durst.", ar: "أنا جائع وعطشان.", en: "I am hungry and thirsty." },
+{ de: "Ein Wasser, bitte.", ar: "ماء واحد، من فضلك.", en: "One water, please." },
+{ de: "Können Sie mir helfen?", ar: "هل يمكنك مساعدتي؟", en: "Can you help me?" },
+{ de: "Ich habe mich verlaufen.", ar: "لقد أضعت الطريق.", en: "I am lost." },
+{ de: "Vielen Dank für Ihre Hilfe!", ar: "شكراً جزيلاً لمساعدتك!", en: "Thank you very much for your help!" }
+]
+];
+
+let currentUnit = 0, currentIndex = 0;
+let xp = parseInt(localStorage.getItem('deutsch_xp') || '0');
+document.getElementById('xp').innerText = xp;
+
+function initLetters() {
+const container = document.getElementById('letters-container');
+alphabet.forEach(item => {
+const div = document.createElement('div');
+div.className = 'letter-box';
+div.innerHTML = `<div class="letter-big">${item.l}</div><div class="letter-ex">${item.w}</div><div class="letter-ar">${item.ar}</div>`;
+div.onclick = () => speakDirect(`${item.l.split(' ')[0]}, ${item.w}`);
+container.appendChild(div);
+});
+}
+
+function addXP(p) {
+xp += p;
+localStorage.setItem('deutsch_xp', xp);
+document.getElementById('xp').innerText = xp;
+}
+
+function switchTab(tab, btn) {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('section-letters').style.display = tab === 'letters' ? 'block' : 'none';
+document.getElementById('section-phrases').style.display = tab === 'phrases' ? 'block' : 'none';
+document.getElementById('section-quiz').style.display = tab === 'quiz' ? 'block' : 'none';
+if(tab === 'quiz') loadQuiz();
+}
+
+function speakDirect(text) {
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(text);
+u.lang = 'de-DE';
+window.speechSynthesis.speak(u);
+}
+
+function changeCategory() {
+currentUnit = parseInt(document.getElementById('category-select').value);
+currentIndex = 0;
+loadCard();
+}
+
+function loadCard() {
+const list = units[currentUnit];
+const item = list[currentIndex];
+document.getElementById('total-num').innerText = list.length;
+document.getElementById('current-num').innerText = currentIndex + 1;
+document.getElementById('de-text').innerText = item.de;
+document.getElementById('ar-text').innerText = item.ar;
+document.getElementById('en-text').innerText = "English: " + item.en;
+document.getElementById('feedback').style.display = 'none';
+}
+
+function speakText(rate) {
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(units[currentUnit][currentIndex].de);
+u.lang = 'de-DE';
+u.rate = rate;
+window.speechSynthesis.speak(u);
+}
+
+function startRecognition() {
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const fb = document.getElementById('feedback');
+fb.style.display = 'block';
+if (!SR) { fb.className = 'feedback retry'; fb.innerText = "الميكروفون غير مدعوم هنا."; return; }
+const r = new SR();
+r.lang = 'de-DE';
+fb.className = 'feedback';
+fb.style.background = '#333';
+fb.innerText = "🎙️ تحدث الآن بالألمانية...";
+r.onresult = function(e) {
+const spoken = e.results[0][0].transcript;
+const target = units[currentUnit][currentIndex].de.toLowerCase().replace(/[.,?!]/g, '');
+if (spoken.toLowerCase().includes(target.split(' ')[0])) {
+fb.className = 'feedback success';
+fb.innerHTML = `🎉 ممتاز! قلت: "${spoken}" (+10 XP)`;
+addXP(10);
+} else {
+fb.className = 'feedback retry';
+fb.innerHTML = `حاول مجدداً! سمعتك: "${spoken}"`;
+}
+};
+r.onerror = function() { fb.className = 'feedback retry'; fb.innerText = "تأكد من السماح للمتصفح بالميكروفون."; };
+r.start();
+}
+
+function nextCard() {
+currentIndex = (currentIndex + 1) % units[currentUnit].length;
+loadCard();
+}
+
+function prevCard() {
+const len = units[currentUnit].length;
+currentIndex = (currentIndex - 1 + len) % len;
+loadCard();
+}
+
+function loadQuiz() {
+const allLessons = units.flat();
+const qItem = allLessons[Math.floor(Math.random() * allLessons.length)];
+document.getElementById('quiz-q').innerText = qItem.de;
+const fb = document.getElementById('quiz-fb');
+fb.style.display = 'none';
+let options = [qItem.ar];
+while(options.length < 3) {
+let rand = allLessons[Math.floor(Math.random() * allLessons.length)].ar;
+if(!options.includes(rand)) options.push(rand);
+}
+options.sort(() => Math.random() - 0.5);
+const c = document.getElementById('quiz-options');
+c.innerHTML = '';
+options.forEach(opt => {
+const btn = document.createElement('button');
+btn.className = 'quiz-opt';
+btn.innerText = opt;
+btn.onclick = () => {
+fb.style.display = 'block';
+if(opt === qItem.ar) {
+fb.className = 'feedback success';
+fb.innerText = "✅ إجابة صحيحة! (+15 XP)";
+addXP(15);
+} else {
+fb.className = 'feedback retry';
+fb.innerText = "❌ خطأ، الصحيح: " + qItem.ar;
+}
+};
+c.appendChild(btn);
+});
+}
+
+initLetters();
+loadCard();
+</script>
+</body>
+</html>
